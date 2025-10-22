@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上傳護照</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="shortcut icon" href="favicon.ico" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+    :root {
+      --brand-orange: #D17000;
+      --brand-gold: #D7BD82;
+      --neon-cyan: #00FFFF;
+      --neon-green: #39FF14;
+      --neon-pink: #FF10F0;
+      --bg-dark: #000811;
+      --bg-card: #0A0F1C;
+      --text-glow: #FFFFFF;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Orbitron', monospace;
+      background: var(--bg-dark);
+      color: var(--text-glow);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 矩陣雨背景 */
+    .matrix-bg {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -2;
+      background: linear-gradient(180deg, #000811, #001122);
+    }
+    
+    .matrix-char {
+      position: absolute;
+      font-family: 'Orbitron', monospace;
+      color: var(--neon-green);
+      opacity: 0.3;
+      animation: matrix-fall 8s linear infinite;
+      text-shadow: 0 0 5px var(--neon-green);
+    }
+
+    @keyframes matrix-fall {
+      0% { transform: translateY(-100vh); opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    /* 粒子系統 */
+    .particles {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: var(--neon-cyan);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+      box-shadow: 0 0 6px var(--neon-cyan);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      background: linear-gradient(135deg, rgba(209, 112, 0, 0.2), rgba(215, 189, 130, 0.1));
+      border-bottom: 2px solid var(--brand-orange);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 30px rgba(209, 112, 0, 0.3);
+      margin-bottom: 2rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      animation: glow-pulse 2s ease-in-out infinite alternate;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: var(--brand-orange);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px var(--brand-orange);
+      animation: rotate 4s linear infinite;
+    }
+
+    @keyframes glow-pulse {
+      from { text-shadow: 0 0 5px var(--brand-orange), 0 0 10px var(--brand-orange); }
+      to { text-shadow: 0 0 10px var(--brand-orange), 0 0 20px var(--brand-orange), 0 0 30px var(--brand-orange); }
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 上傳表單卡片 */
+    .upload-card {
+      background: linear-gradient(135deg, rgba(10, 15, 28, 0.8), rgba(15, 25, 45, 0.6));
+      border: 1px solid var(--brand-orange);
+      border-radius: 15px;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(209, 112, 0, 0.1);
+      text-align: center;
+    }
+
+    .upload-card h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(45deg, var(--brand-orange), var(--brand-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .upload-card p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      color: var(--brand-gold);
+    }
+
+    .btn-custom {
+      background: linear-gradient(45deg, var(--brand-orange), #E68A00);
+      border: none;
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 25px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(209, 112, 0, 0.4);
+      font-size: 1.2rem;
+    }
+
+    .btn-custom::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .btn-custom:hover::before {
+      left: 100%;
+    }
+
+    .btn-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(209, 112, 0, 0.6);
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      header { flex-direction: column; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 矩陣雨背景 -->
+  <div class="matrix-bg" id="matrixBg"></div>
+  <div class="particles" id="particles"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon"><img src="/static/icon/icon.png" alt="logo" style="width:24px;height:24px;"></div>
+      <span>QinGuoQinChen - 侵國侵城</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="upload-card">
+      <h1>請上傳護照</h1>
+      <p>請依序上傳您的護照與自拍照片進行驗證</p>
+      <form action="{{ url_for('upload_passport') }}" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+          <input class="form-control" type="file" name="passport" accept="image/*" required>
+        </div>
+        <button type="submit" class="btn btn-custom">上傳並進入下一步</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 矩陣雨效果
+    function createMatrix() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+      const container = document.getElementById('matrixBg');
+      for (let i = 0; i < 50; i++) {
+        const char = document.createElement('div');
+        char.className = 'matrix-char';
+        char.textContent = chars[Math.floor(Math.random() * chars.length)];
+        char.style.left = Math.random() * 100 + '%';
+        char.style.animationDelay = Math.random() * 8 + 's';
+        char.style.fontSize = (Math.random() * 20 + 10) + 'px';
+        container.appendChild(char);
+      }
+    }
+
+    // 粒子系統
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 100; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 2) + 's';
+        container.appendChild(particle);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      createMatrix();
+      createParticles();
+    });
+  </script>
+</body>
+</html>

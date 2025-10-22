@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>護照驗證結果</title>
+    <link rel="shortcut icon" href="favicon.ico" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        :root {
+            --brand-orange: #D17000;
+            --brand-gold: #D7BD82;
+            --neon-cyan: #00FFFF;
+            --neon-green: #39FF14;
+            --neon-pink: #FF10F0;
+            --bg-dark: #000811;
+            --bg-card: #0A0F1C;
+            --text-glow: #FFFFFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: var(--bg-dark);
+            color: var(--text-glow);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        
+
+        /* Matrix 背景動畫 */
+        .matrix-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(180deg, #000811, #001122);
+        }
+        
+        .matrix-char {
+            position: absolute;
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-green);
+            opacity: 0.3;
+            animation: matrix-fall 8s linear infinite;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+        
+        @keyframes matrix-fall {
+            0% { transform: translateY(-100vh); opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            box-shadow: 0 0 6px var(--neon-cyan);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background: linear-gradient(135deg, rgba(209, 112, 0, 0.2), rgba(215, 189, 130, 0.1));
+            border-bottom: 2px solid var(--brand-orange);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(209, 112, 0, 0.3);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: glow-pulse 2s ease-in-out infinite alternate;
+        }
+
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: var(--brand-orange);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px var(--brand-orange);
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes glow-pulse {
+            from { text-shadow: 0 0 5px var(--brand-orange), 0 0 10px var(--brand-orange); }
+            to { text-shadow: 0 0 10px var(--brand-orange), 0 0 20px var(--brand-orange), 0 0 30px var(--brand-orange); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 8rem auto 2rem auto;
+            padding: 2rem;
+        }
+
+        .cyber-card {
+            background: linear-gradient(135deg, rgba(10, 15, 28, 0.8), rgba(15, 25, 45, 0.6));
+            border: 1px solid var(--brand-orange);
+            border-radius: 15px;
+            padding: 2rem;
+            position: relative;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(209, 112, 0, 0.1);
+            transition: all 0.4s;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--brand-orange), var(--brand-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-pass {
+            color: var(--neon-green);
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .status-fail {
+            color: var(--neon-pink);
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .score-box {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--neon-cyan);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        ul li {
+            padding: 0.5rem 0;
+            color: var(--brand-gold);
+        }
+
+        /* ✅ JSON 區塊可上下滾動 + 霓虹捲軸 */
+        pre {
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            overflow-y: auto;
+            text-align: left;
+            max-height: 400px;
+            scrollbar-width: thin;
+            scrollbar-color: #fff #222;
+            box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        pre::-webkit-scrollbar {
+            width: 10px;
+        }
+        pre::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        pre::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 10px;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+        pre::-webkit-scrollbar-thumb:hover {
+            background: #66FFFF;
+        }
+
+        .accordion {
+            margin-top: 1rem;
+            text-align: left;
+        }
+
+        .accordion-item {
+            margin-bottom: 1rem;
+            border: 1px solid var(--brand-orange);
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(10, 15, 28, 0.7);
+        }
+
+        .accordion-header {
+            background: linear-gradient(135deg, rgba(209,112,0,0.3), rgba(215,189,130,0.1));
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            user-select: none;
+        }
+
+        .accordion-header:hover {
+            color: var(--neon-green);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open {
+            max-height: 500px;
+        }
+
+        .cyber-btn {
+            background: linear-gradient(45deg, var(--brand-orange), #E68A00);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(209, 112, 0, 0.4);
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .cyber-btn:hover::before { left: 100%; }
+        .cyber-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(209,112,0,0.6); }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            header { flex-direction: column; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg" id="matrixBg"></div>
+    <div class="particles" id="particles"></div>
+
+    <header> 
+   	 <div class="logo"> 
+	    <div class="logo-icon">
+	   	 <img src="/static/icon/icon.png" alt="Logo"></div>
+	    <span>QinGuoQinChen - 侵國侵城</span>
+	 </div> 
+    </header>
+
+    <div class="container">
+        <div class="cyber-card">
+            <h1>護照驗證結果</h1>
+
+            {% if overall_pass %}
+                <div class="status-pass">✅ 驗證通過</div>
+            {% else %}
+                <div class="status-fail">❌ 驗證失敗</div>
+            {% endif %}
+
+            <div class="mb-3">
+                <h4>整體通過率: <span class="score-box">{{ overall_score | round(2) }}%</span></h4>
+
+                {% if overall_score < 60 %}
+                    <p style="color: #FF4444; margin-top: 0.5rem;">
+                        ⚠️ 護照角度不符、尺寸問題或偵測不到文字
+                    </p>
+                {% elif overall_score < 70 %}
+                    <p style="color: #FFD700; margin-top: 0.5rem;">
+                        ⚠️ 部分角度或文字辨識不清
+                    </p>
+                {% else %}
+                    <p style="color: #39FF14; margin-top: 0.5rem;">
+                        ⚠️ OCR 可能略有偏差
+                    </p>
+                {% endif %}
+            </div>
+
+            {% if failure_reasons %}
+                <div class="mb-3">
+                    <h5>失敗原因：</h5>
+                    <ul>
+                    {% for reason in failure_reasons %}
+                        <li>{{ reason }}</li>
+                    {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if field_issue_reasons %}
+                <div class="mb-3">
+                    <h5>欄位比對可能問題：</h5>
+                    <ul>
+                        {% for field, reasons in field_issue_reasons.items() %}
+                            <li><strong>{{ field }}</strong>:
+                                <ul>
+                                    {% for reason in reasons %}
+                                        <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">🔍 詳細驗證報告 (JSON)</div>
+                    <div class="accordion-content">
+                        <pre>{{ report_json }}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{{ url_for('index') }}" class="cyber-btn">回首頁</a>
+        </div>
+    </div>
+
+    <script>
+        function createMatrix() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+            const container = document.getElementById('matrixBg');
+            for (let i = 0; i < 50; i++) {
+                const char = document.createElement('div');
+                char.className = 'matrix-char';
+                char.textContent = chars[Math.floor(Math.random() * chars.length)];
+                char.style.left = Math.random() * 100 + '%';
+                char.style.animationDelay = Math.random() * 8 + 's';
+                char.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                container.appendChild(char);
+            }
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 100; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 2) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            createMatrix();
+            createParticles();
+
+            const headers = document.querySelectorAll('.accordion-header');
+            headers.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    content.classList.toggle('open');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
